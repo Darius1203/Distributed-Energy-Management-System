@@ -1,0 +1,13 @@
+com\example\monitoring\controllers\MeasurementController.class
+com\example\monitoring\dtos\DeviceSyncDTO.class
+com\example\monitoring\MonitoringApplication.class
+com\example\monitoring\services\MessageListener.class
+com\example\monitoring\repositories\HourlyMeasurementRepository.class
+com\example\monitoring\dtos\SensorMessage.class
+com\example\monitoring\entities\HourlyMeasurement.class
+com\example\monitoring\entities\MonitoredDevice.class
+com\example\monitoring\entities\Measurement.class
+com\example\monitoring\dtos\NotificationDTO.class
+com\example\monitoring\repositories\MonitoredDeviceRepository.class
+com\example\monitoring\config\RabbitMqConfig.class
+com\example\monitoring\repositories\MeasurementRepository.class

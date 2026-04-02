@@ -1,0 +1,13 @@
+C:\DS\ds2025_30641_deaconu_darius-mihai_3\monitoring\src\main\java\com\example\monitoring\config\RabbitMqConfig.java
+C:\DS\ds2025_30641_deaconu_darius-mihai_3\monitoring\src\main\java\com\example\monitoring\controllers\MeasurementController.java
+C:\DS\ds2025_30641_deaconu_darius-mihai_3\monitoring\src\main\java\com\example\monitoring\dtos\DeviceSyncDTO.java
+C:\DS\ds2025_30641_deaconu_darius-mihai_3\monitoring\src\main\java\com\example\monitoring\dtos\NotificationDTO.java
+C:\DS\ds2025_30641_deaconu_darius-mihai_3\monitoring\src\main\java\com\example\monitoring\dtos\SensorMessage.java
+C:\DS\ds2025_30641_deaconu_darius-mihai_3\monitoring\src\main\java\com\example\monitoring\entities\HourlyMeasurement.java
+C:\DS\ds2025_30641_deaconu_darius-mihai_3\monitoring\src\main\java\com\example\monitoring\entities\Measurement.java
+C:\DS\ds2025_30641_deaconu_darius-mihai_3\monitoring\src\main\java\com\example\monitoring\entities\MonitoredDevice.java
+C:\DS\ds2025_30641_deaconu_darius-mihai_3\monitoring\src\main\java\com\example\monitoring\MonitoringApplication.java
+C:\DS\ds2025_30641_deaconu_darius-mihai_3\monitoring\src\main\java\com\example\monitoring\repositories\HourlyMeasurementRepository.java
+C:\DS\ds2025_30641_deaconu_darius-mihai_3\monitoring\src\main\java\com\example\monitoring\repositories\MeasurementRepository.java
+C:\DS\ds2025_30641_deaconu_darius-mihai_3\monitoring\src\main\java\com\example\monitoring\repositories\MonitoredDeviceRepository.java
+C:\DS\ds2025_30641_deaconu_darius-mihai_3\monitoring\src\main\java\com\example\monitoring\services\MessageListener.java

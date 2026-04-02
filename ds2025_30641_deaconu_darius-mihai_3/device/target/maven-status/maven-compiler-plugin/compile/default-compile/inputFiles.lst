@@ -1,0 +1,14 @@
+C:\DS\ds2025_30641_deaconu_darius-mihai_3\device\src\main\java\com\example\device\config\RabbitMqConfig.java
+C:\DS\ds2025_30641_deaconu_darius-mihai_3\device\src\main\java\com\example\device\config\SecurityConfig.java
+C:\DS\ds2025_30641_deaconu_darius-mihai_3\device\src\main\java\com\example\device\controllers\DeviceController.java
+C:\DS\ds2025_30641_deaconu_darius-mihai_3\device\src\main\java\com\example\device\DeviceApplication.java
+C:\DS\ds2025_30641_deaconu_darius-mihai_3\device\src\main\java\com\example\device\dtos\builders\DeviceBuilder.java
+C:\DS\ds2025_30641_deaconu_darius-mihai_3\device\src\main\java\com\example\device\dtos\DeviceDetailsDTO.java
+C:\DS\ds2025_30641_deaconu_darius-mihai_3\device\src\main\java\com\example\device\dtos\DeviceSyncDTO.java
+C:\DS\ds2025_30641_deaconu_darius-mihai_3\device\src\main\java\com\example\device\dtos\PersonSyncDTO.java
+C:\DS\ds2025_30641_deaconu_darius-mihai_3\device\src\main\java\com\example\device\entities\Device.java
+C:\DS\ds2025_30641_deaconu_darius-mihai_3\device\src\main\java\com\example\device\entities\Person.java
+C:\DS\ds2025_30641_deaconu_darius-mihai_3\device\src\main\java\com\example\device\repositories\DeviceRepository.java
+C:\DS\ds2025_30641_deaconu_darius-mihai_3\device\src\main\java\com\example\device\repositories\PersonRepository.java
+C:\DS\ds2025_30641_deaconu_darius-mihai_3\device\src\main\java\com\example\device\services\DeviceService.java
+C:\DS\ds2025_30641_deaconu_darius-mihai_3\device\src\main\java\com\example\device\services\SyncConsumer.java

@@ -1,0 +1,8 @@
+com\example\chat\service\NotificationService.class
+com\example\chat\service\ChatService.class
+com\example\chat\model\dtos\NotificationDTO.class
+com\example\chat\config\WebSocketConfig.class
+com\example\chat\model\ChatMessage.class
+com\example\chat\ChatApplication.class
+com\example\chat\controller\ChatController.class
+com\example\chat\config\RabbitConfig.class

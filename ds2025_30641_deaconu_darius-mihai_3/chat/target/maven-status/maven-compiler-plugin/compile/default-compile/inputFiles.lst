@@ -1,0 +1,8 @@
+C:\DS\ds2025_30641_deaconu_darius-mihai_3\chat\src\main\java\com\example\chat\ChatApplication.java
+C:\DS\ds2025_30641_deaconu_darius-mihai_3\chat\src\main\java\com\example\chat\config\RabbitConfig.java
+C:\DS\ds2025_30641_deaconu_darius-mihai_3\chat\src\main\java\com\example\chat\config\WebSocketConfig.java
+C:\DS\ds2025_30641_deaconu_darius-mihai_3\chat\src\main\java\com\example\chat\controller\ChatController.java
+C:\DS\ds2025_30641_deaconu_darius-mihai_3\chat\src\main\java\com\example\chat\model\ChatMessage.java
+C:\DS\ds2025_30641_deaconu_darius-mihai_3\chat\src\main\java\com\example\chat\model\dtos\NotificationDTO.java
+C:\DS\ds2025_30641_deaconu_darius-mihai_3\chat\src\main\java\com\example\chat\service\ChatService.java
+C:\DS\ds2025_30641_deaconu_darius-mihai_3\chat\src\main\java\com\example\chat\service\NotificationService.java

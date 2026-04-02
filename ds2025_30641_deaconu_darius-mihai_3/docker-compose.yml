@@ -1,0 +1,306 @@
+version: '3.8'
+
+services:
+
+  traefik:
+    image: traefik:v3.0
+    container_name: traefik
+    command:
+      - "--api.insecure=true"
+      - "--providers.docker=true"
+      - "--providers.docker.exposedbydefault=false"
+      - "--entrypoints.web.address=:80"
+    ports:
+      - "80:80"
+      - "8080:8080"
+    volumes:
+      - "/var/run/docker.sock:/var/run/docker.sock:ro"
+    networks:
+      - ds-network
+
+
+  db-auth:
+    image: postgres:15-alpine
+    container_name: db-auth
+    environment:
+      POSTGRES_DB: credential_database
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: root
+    ports:
+      - "5435:5432"
+    networks:
+      - ds-network
+    volumes:
+      - db-auth-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  db-demo:
+    image: postgres:15-alpine
+    container_name: db-demo
+    environment:
+      POSTGRES_DB: example-db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: root
+    ports:
+      - "5433:5432"
+    networks:
+      - ds-network
+    volumes:
+      - db-demo-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  db-device:
+    image: postgres:15-alpine
+    container_name: db-device
+    environment:
+      POSTGRES_DB: device_database
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: root
+    ports:
+      - "5434:5432"
+    networks:
+      - ds-network
+    volumes:
+      - db-device-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  db-monitoring:
+    image: postgres:15-alpine
+    container_name: db-monitoring
+    environment:
+      POSTGRES_DB: monitoring_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: root
+    ports:
+      - "5436:5432"
+    networks:
+      - ds-network
+    volumes:
+      - db-monitoring-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+
+  rabbitmq:
+    image: rabbitmq:3.13-management
+    container_name: rabbitmq
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    networks:
+      - ds-network
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+
+  auth-service:
+    build:
+      context: ./auth
+      dockerfile: Dockerfile
+    container_name: auth-service
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db-auth:5432/credential_database
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: root
+      SPRING_RABBITMQ_HOST: rabbitmq
+      JWT_SECRET: 5367566B59703373367639792F423F4528482B4D6251655468576D5A71347437
+    depends_on:
+      db-auth:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    networks:
+      - ds-network
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.auth.rule=PathPrefix(`/api/auth`)"
+      - "traefik.http.routers.auth.entrypoints=web"
+      - "traefik.http.services.auth.loadbalancer.server.port=8081"
+
+  user-service:
+    build:
+      context: ./demo
+      dockerfile: Dockerfile
+    container_name: user-service
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db-demo:5432/example-db
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: root
+      SPRING_RABBITMQ_HOST: rabbitmq
+    depends_on:
+      db-demo:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    networks:
+      - ds-network
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.user.rule=PathPrefix(`/api/users`)"
+      - "traefik.http.routers.user.entrypoints=web"
+      - "traefik.http.services.user.loadbalancer.server.port=8083"
+
+  device-service:
+    build:
+      context: ./device
+      dockerfile: Dockerfile
+    container_name: device-service
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db-device:5432/device_database
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: root
+      SPRING_RABBITMQ_HOST: rabbitmq
+    depends_on:
+      db-device:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    networks:
+      - ds-network
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.device.rule=PathPrefix(`/api/devices`)"
+      - "traefik.http.routers.device.entrypoints=web"
+      - "traefik.http.services.device.loadbalancer.server.port=8082"
+
+  load-balancer:
+    build:
+      context: ./load-balancer
+      dockerfile: Dockerfile
+    container_name: load-balancer
+    environment:
+      SPRING_RABBITMQ_HOST: rabbitmq
+      SERVER_PORT: 8090
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    networks:
+      - ds-network
+
+  monitoring-service-1:
+    build:
+      context: ./monitoring
+      dockerfile: Dockerfile
+    container_name: monitoring-service-1
+    environment:
+      SERVER_PORT: 8084
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db-monitoring:5432/monitoring_db
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: root
+      SPRING_RABBITMQ_HOST: rabbitmq
+      MONITORING_QUEUE_NAME: monitoring_queue_1
+    depends_on:
+      db-monitoring:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      load-balancer:
+        condition: service_started
+    networks:
+      - ds-network
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.monitoring.rule=PathPrefix(`/api/monitoring`)"
+      - "traefik.http.routers.monitoring.entrypoints=web"
+      - "traefik.http.services.monitoring.loadbalancer.server.port=8084"
+
+  monitoring-service-2:
+    build:
+      context: ./monitoring
+      dockerfile: Dockerfile
+    container_name: monitoring-service-2
+    environment:
+      SERVER_PORT: 8084
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db-monitoring:5432/monitoring_db
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: root
+      SPRING_RABBITMQ_HOST: rabbitmq
+      MONITORING_QUEUE_NAME: monitoring_queue_2
+    depends_on:
+      db-monitoring:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      load-balancer:
+        condition: service_started
+    networks:
+      - ds-network
+
+  chat-service:
+    build:
+      context: ./chat
+      dockerfile: Dockerfile
+    container_name: chat-service
+    environment:
+      SERVER_PORT: 8084
+      SPRING_RABBITMQ_HOST: rabbitmq
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    networks:
+      - ds-network
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.chat.rule=PathPrefix(`/ws`)"
+      - "traefik.http.routers.chat.entrypoints=web"
+      - "traefik.http.services.chat.loadbalancer.server.port=8084"
+
+
+  simulator-service:
+    build:
+      context: ./simulator
+      dockerfile: Dockerfile
+    container_name: simulator-service
+    environment:
+      SPRING_RABBITMQ_HOST: rabbitmq
+      SIMULATOR_DEVICE_ID: "7a319906-1fd9-40e7-9cbe-eda8ccb813db"
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+      load-balancer:
+        condition: service_started
+    networks:
+      - ds-network
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: frontend-react
+    depends_on:
+      - traefik
+    networks:
+      - ds-network
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.frontend.rule=PathPrefix(`/`)"
+      - "traefik.http.routers.frontend.entrypoints=web"
+      - "traefik.http.services.frontend.loadbalancer.server.port=80"
+
+volumes:
+  db-auth-data:
+  db-demo-data:
+  db-device-data:
+  db-monitoring-data:
+
+networks:
+  ds-network:
+    driver: bridge

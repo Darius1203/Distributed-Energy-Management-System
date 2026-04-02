@@ -1,0 +1,14 @@
+com\example\device\controllers\DeviceController.class
+com\example\device\config\RabbitMqConfig.class
+com\example\device\DeviceApplication.class
+com\example\device\services\SyncConsumer.class
+com\example\device\repositories\PersonRepository.class
+com\example\device\config\SecurityConfig.class
+com\example\device\dtos\DeviceSyncDTO.class
+com\example\device\dtos\PersonSyncDTO.class
+com\example\device\dtos\DeviceDetailsDTO.class
+com\example\device\entities\Device.class
+com\example\device\entities\Person.class
+com\example\device\dtos\builders\DeviceBuilder.class
+com\example\device\repositories\DeviceRepository.class
+com\example\device\services\DeviceService.class

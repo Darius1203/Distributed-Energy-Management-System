@@ -1,0 +1,182 @@
+services:
+  traefik:
+    image: "traefik:v3.0"
+    container_name: "traefik"
+    command:
+      - "--entrypoints.web.address=:9080"
+      - "--entrypoints.dashboard.address=:8088"
+      - "--api.dashboard=true"
+      - "--providers.docker=true"
+      - "--providers.docker.exposedbydefault=false"
+    ports:
+      - "9080:9080"
+      - "8088:8088"
+    volumes:
+      - "/var/run/docker.sock:/var/run/docker.sock:ro"
+    networks:
+      - demo_net
+
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.dashboard.rule=PathPrefix(`/dashboard`) || PathPrefix(`/api`)"
+      - "traefik.http.routers.dashboard.entrypoints=dashboard"
+      - "traefik.http.routers.dashboard.service=api@internal"
+      - "traefik.http.middlewares.jwt-auth.forwardauth.address=http://auth:8081/api/auth/authorize"
+  user-service:
+    build:
+      context: ./demo
+    container_name: user-service
+    restart: always
+    environment:
+      - DB_IP=db
+      - DB_PORT=5432
+      - DB_DBNAME=example-db
+      - DB_USER=postgres
+      - DB_PASSWORD=root
+      - PORT=8083
+    networks:
+      - demo_net
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "8083:8083"
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.users-router.rule=PathPrefix(`/api/users`)"
+      - "traefik.http.routers.users-router.entrypoints=web"
+      - "traefik.http.services.users-service.loadbalancer.server.port=8083"
+      - "traefik.http.routers.users-router.middlewares=jwt-auth"
+      - "traefik.http.routers.users-router.priority=10"
+  device-service:
+    build:
+      context: ./device
+    container_name: device-service
+    restart: always
+    environment:
+      - DB_IP=db-device
+      - DB_PORT=5432
+      - DB_DBNAME=device_database
+      - DB_USER=postgres
+      - DB_PASSWORD=root
+      - PORT=8082
+    networks:
+      - demo_net
+    depends_on:
+      db-device:
+        condition: service_healthy
+    ports:
+      - "8082:8082"
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.devices-router.rule=PathPrefix(`/api/devices`)"
+      - "traefik.http.routers.devices-router.entrypoints=web"
+      - "traefik.http.services.devices-service.loadbalancer.server.port=8082"
+      - "traefik.http.routers.devices-router.middlewares=jwt-auth"
+      - "traefik.http.routers.devices-router.priority=10"
+  authentication-service:
+    build:
+      context: ./auth
+    container_name: auth
+    restart: always
+    environment:
+      - DB_IP=db-auth
+      - DB_PORT=5432
+      - DB_DBNAME=credential_database
+      - DB_USER=postgres
+      - DB_PASSWORD=root
+      - PORT=8081
+    networks:
+      - demo_net
+    depends_on:
+      db-auth:
+        condition: service_healthy
+    ports:
+      - "8081:8081"
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.auth-router.rule=PathPrefix(`/api/auth`)"
+      - "traefik.http.routers.auth-router.entrypoints=web"
+      - "traefik.http.services.auth-service.loadbalancer.server.port=8081"
+      - "traefik.http.routers.auth-router.priority=10"
+  frontend:
+    build:
+      context: ./frontend
+    container_name: frontend
+    restart: always
+    networks:
+      - demo_net
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.frontend-router.priority=1"
+      - "traefik.http.routers.frontend-router.rule=PathPrefix(`/`)"
+      - "traefik.http.routers.frontend-router.entrypoints=web"
+      - "traefik.http.services.frontend-service.loadbalancer.server.port=80"
+
+  db:
+    image: postgres
+    container_name: db
+    restart: always
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: root
+      POSTGRES_DB: example-db
+    ports:
+      - "5433:5432"
+    volumes:
+      - my-db:/var/lib/postgresql/data
+    networks:
+      - demo_net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d example-db"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  db-device:
+    image: postgres
+    container_name: db-device
+    restart: always
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: root
+      POSTGRES_DB: device_database
+    ports:
+      - "5434:5432"
+    volumes:
+      - my-db-device:/var/lib/postgresql/data
+    networks:
+      - demo_net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d device_database"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  db-auth:
+    image: postgres
+    container_name: db-auth
+    restart: always
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: root
+      POSTGRES_DB: credential_database
+    ports:
+      - "5435:5432"
+    volumes:
+      - my-db-auth:/var/lib/postgresql/data
+    networks:
+      - demo_net
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U postgres -d credential_database" ]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  my-db:
+  my-db-device:
+  my-db-auth:
+
+networks:
+  demo_net:
